@@ -1,0 +1,22 @@
+# Build artifacts
+/build/
+/dist/
+/.cache/
+
+# Generated launcher (root copy)
+/robotbotweb.exe
+
+# Downloaded archives
+*.zip
+*.tar.*
+*.msi
+
+# Bundled tool (kept on purpose)
+!tools/7zr.exe
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

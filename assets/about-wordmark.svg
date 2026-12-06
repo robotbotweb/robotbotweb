@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 120" width="520" height="120">
+  <rect x="4" y="22" width="76" height="76" rx="20" fill="#101622"/>
+  <path d="M42 36l20 8.5v19c0 10.7-7.1 20-20 26.1-12.9-6.1-20-15.4-20-26.1v-19L42 36z" fill="#8fb2ff"/>
+  <path d="M32 61l7 7.3 12.4-15.2" fill="none" stroke="#0b0f17" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="102" y="79" font-family="Segoe UI, Arial, sans-serif" font-size="54" font-weight="700" fill="#eef1f7">robotbotweb</text>
+</svg>
