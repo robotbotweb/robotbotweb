@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kit presse — robotbotweb</title>
+  <meta name="description" content="Kit presse de robotbotweb : pitch, chiffres clés, captures d'écran, logo, couleurs, liens de téléchargement et informations de licence.">
+  <meta name="theme-color" content="#06070b">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://robotbotweb.github.io/robotbotweb/presse/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17'/%3E%3Cpath d='M32 12l17 7v14c0 9-5.9 16.8-17 21.9C20.9 49.8 15 42 15 33V19l17-7z' fill='%238fb2ff'/%3E%3Cpath d='M24 32l6 6 11-13' fill='none' stroke='%23090d15' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="robotbotweb">
+  <meta property="og:title" content="Kit presse — robotbotweb">
+  <meta property="og:description" content="Pitch, chiffres clés, captures, logo et liens officiels pour parler de robotbotweb.">
+  <meta property="og:url" content="https://robotbotweb.github.io/robotbotweb/presse/">
+  <meta property="og:image" content="https://robotbotweb.github.io/robotbotweb/assets/og.png">
+  <meta property="og:locale" content="fr_FR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://robotbotweb.github.io/robotbotweb/assets/og.png">
+
+  <style>
+    :root {
+      --bg: #06070b;
+      --surface: #0d1018;
+      --surface-2: #12141d;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --text: #eef1f7;
+      --muted: #a7afbf;
+      --dim: #828b9d;
+      --accent: #8fb2ff;
+      --accent-deep: #6f8ff0;
+      --good: #6ee7a8;
+      --mono: "Cascadia Mono", "Cascadia Code", Consolas, "SFMono-Regular", monospace;
+      --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --max: 1040px;
+      --pad: clamp(18px, 4vw, 32px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: dark; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 480px at 82% -8%, rgba(111, 143, 240, 0.16), transparent 62%),
+        radial-gradient(700px 420px at 6% 4%, rgba(110, 231, 168, 0.07), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(143, 178, 255, 0.28); color: #fff; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: #b7ccff; text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    code, pre { font-family: var(--mono); }
+    .wrap { width: min(100% - 2 * var(--pad), var(--max)); margin-inline: auto; }
+
+    header.site {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 7, 11, 0.74);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; letter-spacing: -0.01em; }
+    .brand:hover { color: var(--text); text-decoration: none; }
+    .brand svg { width: 30px; height: 30px; border-radius: 8px; }
+    .brand .ver { font: 600 11px/1 var(--mono); color: var(--accent); border: 1px solid var(--line-strong); padding: 4px 7px; border-radius: 999px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta {
+      color: #07101f !important; background: var(--accent); font-weight: 700;
+      padding: 8px 14px; border-radius: 999px;
+    }
+    .nav-cta:hover { background: #b7ccff; text-decoration: none; }
+
+    main { padding-block: clamp(36px, 7vw, 72px) 24px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px;
+      font: 600 11.5px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--accent); opacity: 0.8; }
+    h1 { margin: 0 0 16px; font-size: clamp(30px, 5.4vw, 46px); line-height: 1.08; letter-spacing: -0.035em; }
+    .lede { margin: 0; max-width: 62ch; color: var(--muted); font-size: clamp(16px, 2vw, 18px); }
+    .lede strong { color: var(--text); }
+
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-top: clamp(28px, 5vw, 44px); }
+    .card {
+      grid-column: span 12;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012)), var(--surface);
+      border: 1px solid var(--line); border-radius: 16px;
+      padding: clamp(18px, 2.6vw, 26px);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 700; }
+    .card h3 { margin: 22px 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+    .card h3:first-of-type { margin-top: 0; }
+    .card p { margin: 0 0 12px; color: var(--muted); }
+    .card p:last-child { margin-bottom: 0; }
+    .card strong { color: var(--text); }
+
+    .pitch { font-size: clamp(18px, 2.3vw, 21px); line-height: 1.55; color: var(--text) !important; }
+    .pitch + .pitch { margin-top: 10px !important; }
+
+    .facts { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    .facts th, .facts td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .facts tr:last-child th, .facts tr:last-child td { border-bottom: 0; }
+    .facts th { width: 42%; color: var(--dim); font-weight: 500; padding-right: 14px; }
+    .facts td { color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 11px 17px; border-radius: 11px; border: 1px solid var(--line-strong);
+      color: var(--text); font-weight: 600; font-size: 14.5px; background: var(--surface-2);
+    }
+    .btn:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+    .btn-primary { background: linear-gradient(180deg, #a6c2ff, var(--accent)); color: #07101f; border-color: transparent; }
+    .btn-primary:hover { color: #07101f; filter: brightness(1.06); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+    .hash {
+      display: block; margin-top: 14px; padding: 12px 14px;
+      background: #090c13; border: 1px dashed var(--line-strong); border-radius: 10px;
+      font-size: 11.5px; line-height: 1.7; color: var(--muted); overflow-wrap: anywhere;
+    }
+
+    figure { margin: 0; }
+    figure + figure { margin-top: 16px; }
+    figure img {
+      display: block; width: 100%; height: auto; border-radius: 12px;
+      border: 1px solid var(--line); background: #04050a;
+    }
+    figcaption { margin-top: 8px; font-size: 12.5px; color: var(--dim); }
+    .shots { display: grid; gap: 16px; grid-template-columns: 1fr; }
+
+    .logo-box { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .logo-tile { width: 88px; height: 88px; border-radius: 20px; background: #101622; display: grid; place-items: center; border: 1px solid var(--line); }
+    .logo-tile svg { width: 60px; height: 60px; }
+    .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .swatch { display: flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); color: var(--muted); }
+    .swatch i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line-strong); display: inline-block; }
+
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+    ul.checks li { position: relative; padding-left: 26px; color: var(--muted); font-size: 14.5px; }
+    ul.checks li::before {
+      position: absolute; left: 0; top: 0.15em; width: 17px; height: 17px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 11px; font-weight: 800;
+    }
+    ul.checks.yes li::before { content: "✓"; color: #06210f; background: var(--good); }
+    ul.checks.no li::before { content: "×"; color: #2a0b0b; background: #ff9f9f; }
+
+    .notice {
+      margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(255, 217, 161, 0.07); border: 1px solid rgba(255, 217, 161, 0.28);
+      color: #ffe4bd; font-size: 13.5px;
+    }
+    .notice strong { color: #fff1d9; }
+
+    .copy-block { position: relative; }
+    .copy-block pre {
+      margin: 0; padding: 14px 16px; background: #090c13; border: 1px solid var(--line);
+      border-radius: 10px; font-size: 12.5px; line-height: 1.7; color: #cfd7e6; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .copy-btn {
+      margin-top: 10px; cursor: pointer; font: 600 12.5px/1 var(--sans);
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line-strong);
+      padding: 8px 12px; border-radius: 8px;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    .copy-btn[data-done="1"] { color: var(--good); border-color: rgba(110, 231, 168, 0.5); }
+
+    footer { margin-top: 40px; border-top: 1px solid var(--line); padding-block: 26px 40px; }
+    .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--dim); font-size: 13px; }
+    .foot a { color: var(--muted); }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    @media (min-width: 780px) {
+      .span-7 { grid-column: span 7; }
+      .span-5 { grid-column: span 5; }
+      .span-6 { grid-column: span 6; }
+      .two-col { grid-template-columns: 1fr 1fr; }
+      .shots { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="../" aria-label="robotbotweb, accueil">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="15" fill="#101622"/>
+          <path d="M32 10l18 7.5v15c0 9.6-6.3 17.9-18 23.3-11.7-5.4-18-13.7-18-23.3v-15L32 10z" fill="#8fb2ff"/>
+          <path d="M23 32l6.4 6.6L41 25" fill="none" stroke="#090d15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>robotbotweb</span>
+        <span class="ver">v1.0.1</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation">
+        <a href="../">Site</a>
+        <a href="https://github.com/robotbotweb/robotbotweb" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe">Télécharger</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="eyebrow">Kit presse</p>
+    <h1>Tout pour parler de robotbotweb.</h1>
+    <p class="lede">
+      Navigateur Windows privé basé sur Firefox ESR, avec <strong>Tor intégré en un clic</strong>,
+      <strong>DuckDuckGo uniquement</strong> et zéro collecte de données. Un seul fichier
+      <code>.exe</code>, gratuit, sans installation ni compte.
+    </p>
+
+    <div class="grid">
+
+      <section class="card span-7">
+        <h2>Pitch</h2>
+        <p class="pitch">
+          robotbotweb est un navigateur Windows qui ne vous suit pas : DuckDuckGo par défaut,
+          télémétrie et collecte désactivées, historique nettoyé à la fermeture.
+        </p>
+        <p class="pitch">
+          Son bouton <strong>TOR</strong> affiche clairement <strong>TOR ACTIF</strong> ou
+          <strong>TOR INACTIF</strong> et bascule tout le trafic sur le réseau Tor en un clic,
+          sans compte ni réglage réseau.
+        </p>
+        <h3>Version courte (une phrase)</h3>
+        <p>
+          Un navigateur Windows privé, basé sur Firefox ESR, avec Tor en un clic et zéro collecte,
+          livré dans un seul fichier <code>.exe</code>.
+        </p>
+      </section>
+
+      <section class="card span-5">
+        <h2>L'essentiel</h2>
+        <table class="facts">
+          <tr><th>Version</th><td>1.0.1</td></tr>
+          <tr><th>Taille</th><td>139,1 Mo</td></tr>
+          <tr><th>Plateforme</th><td>Windows 10/11, 64 bits</td></tr>
+          <tr><th>Base</th><td>Mozilla Firefox ESR 153</td></tr>
+          <tr><th>Tor</th><td>Tor Expert Bundle 16.0.3</td></tr>
+          <tr><th>Prix</th><td>Gratuit</td></tr>
+          <tr><th>Compte requis</th><td>Non</td></tr>
+          <tr><th>Langue</th><td>Français</td></tr>
+          <tr><th>Licence</th><td>MIT (scripts) · MPL 2.0 (Firefox)</td></tr>
+        </table>
+      </section>
+
+      <section class="card span-6">
+        <h2>Téléchargement officiel</h2>
+        <p>Le lien stable pointe toujours vers la dernière version publiée.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe">robotbotweb.exe</a>
+          <a class="btn" href="https://github.com/robotbotweb/robotbotweb/releases/latest">Notes de version</a>
+        </div>
+        <code class="hash">SHA-256 · fac0b342cde5b5ef8c1763460d8abf1e2c304b2deb7e5eda54e2c021594350ce</code>
+        <p style="margin-top:12px"><a href="https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe.sha256">Télécharger l'empreinte SHA-256</a></p>
+        <div class="notice">
+          <strong>Exécutable non signé.</strong> Windows SmartScreen peut afficher un avertissement au premier lancement :
+          « Informations complémentaires » puis « Exécuter quand même ». L'empreinte SHA-256 permet de vérifier le fichier.
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <h2>Logo et couleurs</h2>
+        <div class="logo-box">
+          <div class="logo-tile">
+            <svg viewBox="0 0 64 64" role="img" aria-label="Logo robotbotweb : bouclier bleu avec une coche">
+              <rect width="64" height="64" rx="15" fill="#101622"/>
+              <path d="M32 10l18 7.5v15c0 9.6-6.3 17.9-18 23.3-11.7-5.4-18-13.7-18-23.3v-15L32 10z" fill="#8fb2ff"/>
+              <path d="M23 32l6.4 6.6L41 25" fill="none" stroke="#090d15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <p style="margin:0 0 4px"><strong>Bouclier + coche</strong></p>
+            <p style="margin:0; font-size:13.5px">Fond <code>#101622</code>, bouclier <code>#8fb2ff</code>, coche <code>#090d15</code>.</p>
+          </div>
+        </div>
+        <div class="swatches">
+          <span class="swatch"><i style="background:#06070b"></i>#06070b</span>
+          <span class="swatch"><i style="background:#101622"></i>#101622</span>
+          <span class="swatch"><i style="background:#8fb2ff"></i>#8fb2ff</span>
+          <span class="swatch"><i style="background:#eef1f7"></i>#eef1f7</span>
+        </div>
+        <h3>Règles simples</h3>
+        <p style="font-size:13.5px">Ne pas déformer, recolorer ni ajouter d'effet. Garder une marge autour du logo. Écrire le nom en minuscules : <strong>robotbotweb</strong>.</p>
+      </section>
+
+      <section class="card span-12">
+        <h2>Captures d'écran</h2>
+        <div class="shots">
+          <figure>
+            <img src="../assets/start.png" alt="Page d'accueil animée de robotbotweb avec le bouton TOR INACTIF dans la barre d'outils" loading="lazy" width="1366" height="683">
+            <figcaption>Page d'accueil intégrée, au démarrage et à chaque nouvel onglet. Bouton <strong>TOR INACTIF</strong> visible à droite.</figcaption>
+          </figure>
+          <figure>
+            <img src="../assets/og.png" alt="Bannière robotbotweb : navigateur privé Windows avec Tor en un clic" loading="lazy" width="1200" height="630">
+            <figcaption>Bannière officielle (1200 × 630), utilisable pour un article ou une vignette.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <h2>Ce que c'est</h2>
+        <ul class="checks yes">
+          <li>Un navigateur Windows autonome basé sur le binaire officiel Firefox ESR.</li>
+          <li>Une configuration privacy stricte, verrouillée par policy.</li>
+          <li>Tor intégré : SOCKS5 local sur <code>127.0.0.1:9150</code>, DNS distant, sans réglage manuel.</li>
+          <li>DuckDuckGo comme unique moteur de recherche.</li>
+          <li>Un seul exécutable, sans installation, sans droit administrateur, sans compte.</li>
+          <li>Un projet open source : scripts de build et configuration publiés (MIT).</li>
+        </ul>
+      </section>
+
+      <section class="card span-6">
+        <h2>Ce que ce n'est pas</h2>
+        <ul class="checks no">
+          <li>Ce n'est pas Tor Browser : pas de protections anti-fingerprinting dédiées.</li>
+          <li>Ce n'est pas un VPN : le fournisseur d'accès voit l'usage de Tor, pas les sites visités.</li>
+          <li>Ce n'est pas un antivirus ni un outil d'anonymat garanti.</li>
+          <li>Ce n'est pas un fork de Firefox : c'est le binaire officiel Mozilla, configuré.</li>
+          <li>Ce n'est pas affilié à Mozilla ni au Tor Project.</li>
+        </ul>
+      </section>
+
+      <section class="card span-12">
+        <h2>Texte prêt à copier</h2>
+        <div class="copy-block">
+          <pre id="copyShort">robotbotweb est un navigateur Windows privé basé sur Firefox ESR. DuckDuckGo uniquement, télémétrie et collecte désactivées, et un bouton TOR qui bascule tout le trafic sur le réseau Tor en un clic. Un seul fichier .exe, gratuit, sans installation ni compte.
+https://robotbotweb.github.io/robotbotweb/</pre>
+          <button class="copy-btn" type="button" data-copy="copyShort">Copier le texte</button>
+          <span class="sr-only" role="status" aria-live="polite" id="copyStatus"></span>
+        </div>
+        <h3>Liens officiels</h3>
+        <table class="facts">
+          <tr><th>Site</th><td><a href="https://robotbotweb.github.io/robotbotweb/">robotbotweb.github.io/robotbotweb</a></td></tr>
+          <tr><th>Code source</th><td><a href="https://github.com/robotbotweb/robotbotweb">github.com/robotbotweb/robotbotweb</a></td></tr>
+          <tr><th>Téléchargement direct</th><td><a href="https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe">releases/latest/download/robotbotweb.exe</a></td></tr>
+          <tr><th>Contact</th><td><a href="https://github.com/robotbotweb/robotbotweb/issues">Ouvrir une issue GitHub</a> (pas d'adresse e-mail publique)</td></tr>
+        </table>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>Projet indépendant, non affilié à Mozilla ni au Tor Project. © <span id="year">2026</span> robotbotweb.</span>
+      <nav aria-label="Liens de pied de page">
+        <a href="../">Accueil</a> ·
+        <a href="https://github.com/robotbotweb/robotbotweb">GitHub</a> ·
+        <a href="https://github.com/robotbotweb/robotbotweb/issues">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var y = document.getElementById("year");
+      if (y) { y.textContent = String(new Date().getFullYear()); }
+
+      var status = document.getElementById("copyStatus");
+      var buttons = document.querySelectorAll("[data-copy]");
+      function say(msg) { if (status) { status.textContent = msg; } }
+
+      Array.prototype.forEach.call(buttons, function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.getAttribute("data-copy"));
+          if (!target) { return; }
+          var text = target.textContent;
+          function done() {
+            btn.setAttribute("data-done", "1");
+            btn.textContent = "Copié";
+            say("Texte copié dans le presse-papiers.");
+            window.setTimeout(function () {
+              btn.removeAttribute("data-done");
+              btn.textContent = "Copier le texte";
+            }, 2000);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () {
+              say("Copie impossible. Sélectionnez le texte manuellement.");
+            });
+          } else {
+            var range = document.createRange();
+            range.selectNodeContents(target);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            say("Texte sélectionné : utilisez Ctrl+C.");
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

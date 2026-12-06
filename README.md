@@ -1,5 +1,10 @@
 # robotbotweb
 
+[![Dernière version](https://img.shields.io/github/v/release/robotbotweb/robotbotweb?label=version&color=8fb2ff)](https://github.com/robotbotweb/robotbotweb/releases/latest)
+[![Licence](https://img.shields.io/github/license/robotbotweb/robotbotweb?color=6ee7a8)](LICENSE)
+[![Plateforme](https://img.shields.io/badge/plateforme-Windows%2010%2F11-0078d4)](#)
+[![Kit presse](https://img.shields.io/badge/presse-kit-8fb2ff)](https://robotbotweb.github.io/robotbotweb/presse/)
+
 **robotbotweb** est un navigateur Windows autonome, basé sur **Mozilla Firefox ESR** (open source), préconfiguré pour **ne collecter aucune donnée personnelle** et équipé d'un **Tor intégré activable en un clic**.
 
 > Projet de type "profil durci + build reproductible" : on ne fork pas Firefox, on télécharge le binaire officiel Mozilla, puis on applique une configuration privacy stricte, un branding minimal, une page d'accueil intégrée et un routage Tor optionnel.
@@ -23,6 +28,9 @@ Une fois publié, les liens ressemblent à :
 | Fichier | Rôle |
 |---|---|
 | `docs/index.html` | Page publique de téléchargement (statique, sans ressource externe). |
+| `docs/presse/index.html` | Kit presse public : pitch, chiffres clés, captures, logo, liens officiels. |
+| `docs/sitemap.xml` | Plan du site pour Google Search Console et Bing Webmaster. |
+| `docs/robots.txt` | Autorise l'indexation et pointe vers le sitemap. |
 | `docs/release.js` | Version, taille, SHA-256 et compte GitHub utilisés par la page. |
 | `docs/personalize.ps1` | Met à jour la page pour un compte et une version. |
 | `docs/assets/start.png` | Capture réelle de la page d'accueil. |
