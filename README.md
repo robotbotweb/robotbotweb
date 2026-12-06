@@ -12,13 +12,13 @@ Le livrable prêt à distribuer est `dist/robotbotweb.exe` (Windows 10/11 64 bit
 
 ```powershell
 # Configure la page pour ton compte GitHub et la version courante
-powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User menaheslouis006-crypto
+powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User robotbotweb
 ```
 
 Une fois publié, les liens ressemblent à :
 
-- page : `https://menaheslouis006-crypto.github.io/robotbotweb/`
-- fichier : `https://github.com/menaheslouis006-crypto/robotbotweb/releases/latest/download/robotbotweb.exe`
+- page : `https://robotbotweb.github.io/robotbotweb/`
+- fichier : `https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe`
 
 | Fichier | Rôle |
 |---|---|
@@ -136,12 +136,14 @@ Les mises à jour utilisent un dossier `app\<hash>` différent : les anciens fic
 
 ## Tor intégré
 
-Un **grand bouton pilule `TOR`** est ajouté à droite de la barre d'adresse : icône oignon 24 px, libellé en gras et pastille d'état colorée. Il fonctionne sans compte, sans serveur à louer, sans configuration.
+Un **grand bouton pilule `TOR`** est ajouté à droite de la barre d'adresse : icône oignon 24 px, libellé d'état en grand et pastille colorée. Le texte indique clairement **`TOR ACTIF`** ou **`TOR INACTIF`** : l'état ne dépend pas de la seule couleur. Il fonctionne sans compte, sans serveur à louer, sans configuration.
 
-- **Violet sombre, pastille grise** : Tor est désactivé. Le navigateur utilise ta connexion normale.
-- **Orange ambré, pastille jaune pulsante** : connexion à Tor en cours (« Bootstrapped … »).
-- **Dégradé violet/rose avec halo lumineux, pastille verte pulsante** : Tor est actif. Tout le trafic HTTP/HTTPS passe par le réseau Tor.
-- **Gris, pastille grise** : Tor est en cours de désactivation.
+- **`TOR INACTIF`, violet sombre, pastille grise** : Tor est désactivé. Le navigateur utilise ta connexion normale.
+- **`TOR …`, orange ambré, pastille jaune pulsante** : connexion à Tor en cours (« Bootstrapped … »).
+- **`TOR ACTIF`, dégradé violet/rose avec halo lumineux, pastille verte pulsante** : Tor est actif. Tout le trafic HTTP/HTTPS passe par le réseau Tor.
+- **`TOR …`, gris, pastille grise** : Tor est en cours de désactivation.
+
+Au **premier lancement**, une barre de notification demande si Tor doit s'activer automatiquement à chaque démarrage : **Toujours activer Tor** ou **Non, rester hors Tor**. La réponse est mémorisée (`robotbotweb.tor.choiceDone`) et le bouton TOR permet de changer d'état à tout moment ; le dernier choix est conservé pour les lancements suivants.
 
 Ce qui se passe quand tu actives le bouton :
 

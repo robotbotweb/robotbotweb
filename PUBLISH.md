@@ -29,7 +29,7 @@ La stratégie recommandée tient en deux briques gratuites :
 À la racine du projet :
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User menaheslouis006-crypto
+powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User robotbotweb
 ```
 
 Le script :
@@ -50,7 +50,7 @@ powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User monpseudo 
 powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User monpseudo -Date "12 janvier 2027"
 ```
 
-Tant que `menaheslouis006-crypto` est présent, la page affiche un avertissement et les boutons
+Tant que `robotbotweb` est présent, la page affiche un avertissement et les boutons
 renvoient vers cet avertissement : impossible de partager un lien cassé par erreur.
 
 ---
@@ -70,8 +70,8 @@ le code, ajoute ensuite les fichiers du projet (sans `build/`, `dist/` ni `.cach
 ## 3. Publier la Release
 
 1. Dans le dépôt : **Releases** (colonne de droite) → **Draft a new release**.
-2. **Choose a tag** → tape `v1.0.0` → **Create new tag on publish**.
-3. Titre : `robotbotweb 1.0.0`.
+2. **Choose a tag** → tape `v1.0.1` → **Create new tag on publish**.
+3. Titre : `robotbotweb 1.0.1`.
 4. Description : ce qui change, la config requise, un rappel SmartScreen.
 5. Dans **Attach binaries**, glisse-dépose :
    - `dist\robotbotweb.exe`
@@ -81,7 +81,7 @@ le code, ajoute ensuite les fichiers du projet (sans `build/`, `dist/` ni `.cach
 Le lien direct devient :
 
 ```
-https://github.com/menaheslouis006-crypto/robotbotweb/releases/latest/download/robotbotweb.exe
+https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe
 ```
 
 Ce lien pointe **toujours vers la dernière Release**. Il faut donc :
@@ -92,7 +92,7 @@ Ce lien pointe **toujours vers la dernière Release**. Il faut donc :
 L'empreinte est disponible au même endroit :
 
 ```
-https://github.com/menaheslouis006-crypto/robotbotweb/releases/latest/download/robotbotweb.exe.sha256
+https://github.com/robotbotweb/robotbotweb/releases/latest/download/robotbotweb.exe.sha256
 ```
 
 ---
@@ -119,7 +119,7 @@ https://github.com/menaheslouis006-crypto/robotbotweb/releases/latest/download/r
 L'adresse publique est :
 
 ```
-https://menaheslouis006-crypto.github.io/robotbotweb/
+https://robotbotweb.github.io/robotbotweb/
 ```
 
 ### Via git (optionnel)
@@ -129,7 +129,7 @@ git init
 git add docs README.md PUBLISH.md LICENSE
 git commit -m "Page de telechargement robotbotweb"
 git branch -M main
-git remote add origin https://github.com/menaheslouis006-crypto/robotbotweb.git
+git remote add origin https://github.com/robotbotweb/robotbotweb.git
 git push -u origin main
 ```
 
@@ -144,7 +144,7 @@ Puis active Pages comme ci-dessus.
 - La version, la taille et le SHA-256 affichés correspondent à `dist\robotbotweb.exe`.
 - Le bouton **Copier** copie l'empreinte complète.
 - La page s'affiche correctement en mobile (largeur ~390 px).
-- `https://menaheslouis006-crypto.github.io/robotbotweb/` est en **HTTPS**.
+- `https://robotbotweb.github.io/robotbotweb/` est en **HTTPS**.
 
 Test rapide de l'empreinte :
 
@@ -166,7 +166,7 @@ affichée sur la page. Si elle diffère, le fichier a été altéré : ne le lan
    ```
 2. Mets à jour la page :
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User menaheslouis006-crypto -Version 1.0.1
+   powershell -ExecutionPolicy Bypass -File .\docs\personalize.ps1 -User robotbotweb -Version 1.0.1
    ```
 3. Sur GitHub, remplace `docs/release.js` (et `docs/index.html` s'il a changé) :
    **Add file** → **Upload files**, ou édite `release.js` directement avec le crayon.
@@ -242,7 +242,7 @@ Tant que le binaire n'est pas signé :
 
 - [ ] `docs/personalize.ps1 -User ...` exécuté sans erreur
 - [ ] dépôt public créé
-- [ ] Release `v1.0.0` publiée avec `robotbotweb.exe` + `.sha256`
+- [ ] Release `v1.0.1` publiée avec `robotbotweb.exe` + `.sha256`
 - [ ] GitHub Pages activé sur `main` / `/docs`
 - [ ] page testée en navigation privée, en mobile, en HTTPS
 - [ ] téléchargement testé sur une autre machine
@@ -253,5 +253,5 @@ Tant que le binaire n'est pas signé :
 Le lien à communiquer est celui de la page :
 
 ```
-https://menaheslouis006-crypto.github.io/robotbotweb/
+https://robotbotweb.github.io/robotbotweb/
 ```
