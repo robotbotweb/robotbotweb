@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">robotbotweb</string>
+    <string name="tor_on">TOR ACTIF</string>
+    <string name="tor_off">TOR INACTIF</string>
+    <string name="address_hint">Recherche DuckDuckGo ou adresse</string>
+</resources>
