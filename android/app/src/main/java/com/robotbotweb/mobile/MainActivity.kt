@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.AlarmManager
 import android.app.AlertDialog
 import android.app.PendingIntent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,6 +20,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.mozilla.geckoview.AllowOrDeny
@@ -27,41 +30,142 @@ import org.mozilla.geckoview.GeckoRuntimeSettings
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 import java.io.File
+import java.io.PrintWriter
+import java.io.StringWriter
 import java.net.URLEncoder
 
 class MainActivity : Activity() {
 
     private lateinit var session: GeckoSession
+    private lateinit var geckoView: GeckoView
     private lateinit var address: EditText
     private lateinit var torButton: Button
     private var torEnabled = false
     private var startHtml = ""
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        try {
+            val previous = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+                saveCrash(thread.name, error)
+                if (previous != null) {
+                    previous.uncaughtException(thread, error)
+                } else {
+                    android.os.Process.killProcess(android.os.Process.myPid())
+                    System.exit(10)
+                }
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try {
+            val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            torEnabled = prefs.getBoolean(KEY_TOR, false)
+            startHtml = try {
+                assets.open("start.html").bufferedReader().use { it.readText() }
+            } catch (e: Exception) {
+                FALLBACK_HTML
+            }
 
-        val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        torEnabled = prefs.getBoolean(KEY_TOR, false)
-        startHtml = try {
-            assets.open("start.html").bufferedReader().use { it.readText() }
-        } catch (e: Exception) {
-            FALLBACK_HTML
+            buildUi()
+            startGecko()
+
+            val data = intent?.data?.toString()
+            if (!data.isNullOrBlank()) {
+                loadUrl(normalize(data))
+            } else {
+                home()
+            }
+
+            if (!prefs.getBoolean(KEY_ASKED, false)) {
+                prefs.edit().putBoolean(KEY_ASKED, true).apply()
+                askFirstRun()
+            }
+        } catch (error: Throwable) {
+            showFatalError(error)
         }
+    }
 
-        buildUi()
-        startGecko()
-
-        val data = intent?.data?.toString()
-        if (!data.isNullOrBlank()) {
-            loadUrl(normalize(data))
-        } else {
-            home()
+    private fun saveCrash(threadName: String, error: Throwable) {
+        try {
+            val sw = StringWriter()
+            error.printStackTrace(PrintWriter(sw))
+            File(filesDir, "crash.txt").writeText("Thread: $threadName\n${sw.toString()}")
+        } catch (_: Throwable) {
         }
+    }
 
-        if (!prefs.getBoolean(KEY_ASKED, false)) {
-            prefs.edit().putBoolean(KEY_ASKED, true).apply()
-            askFirstRun()
+    private fun showFatalError(error: Throwable) {
+        saveCrash("main", error)
+        val saved = try {
+            val f = File(filesDir, "crash.txt")
+            if (f.exists()) f.readText() else ""
+        } catch (_: Throwable) {
+            ""
         }
+        val sw = StringWriter()
+        error.printStackTrace(PrintWriter(sw))
+        val report = (if (saved.isNotBlank()) saved else sw.toString()).take(6000)
+
+        val scroll = ScrollView(this)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(BG)
+            setPadding(dp(20), dp(28), dp(20), dp(28))
+        }
+        box.addView(TextView(this).apply {
+            text = "robotbotweb n'a pas pu démarrer"
+            textSize = 21f
+            setTextColor(TEXT)
+            setTypeface(null, Typeface.BOLD)
+        })
+        box.addView(TextView(this).apply {
+            text = "Un problème a été détecté. Tu peux réessayer ou copier le rapport ci-dessous."
+            textSize = 14f
+            setTextColor(DIM)
+            setPadding(0, dp(8), 0, dp(16))
+        })
+        box.addView(TextView(this).apply {
+            text = report
+            textSize = 10f
+            setTextColor(ACCENT)
+            setBackgroundColor(0xFF101622.toInt())
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+        })
+        val copy = Button(this).apply {
+            text = "Copier le rapport"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(BG)
+            setBackgroundColor(ACCENT)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setOnClickListener {
+                try {
+                    val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("rapport robotbotweb", report))
+                    Toast.makeText(this@MainActivity, "Rapport copié.", Toast.LENGTH_SHORT).show()
+                } catch (_: Throwable) {
+                    Toast.makeText(this@MainActivity, "Copie impossible.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        val retry = Button(this).apply {
+            text = "Réessayer"
+            isAllCaps = false
+            textSize = 14f
+            setTextColor(TEXT)
+            setBackgroundColor(OFF_BG)
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setOnClickListener { restartApp() }
+        }
+        box.addView(copy)
+        box.addView(retry)
+        scroll.addView(box)
+        setContentView(scroll)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -89,7 +193,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0 mobile"
+            text = "v1.0.1 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
@@ -154,9 +258,28 @@ class MainActivity : Activity() {
         bar.addView(home)
         root.addView(bar)
 
-        val geckoView = GeckoView(this)
-        session = GeckoSession()
+        geckoView = GeckoView(this)
+        root.addView(geckoView, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
+        setContentView(root)
+    }
 
+    private fun startGecko() {
+        val config = File(filesDir, "geckoview-config.yaml")
+        writeConfig(config)
+
+        val runtime = try {
+            val builder = GeckoRuntimeSettings.Builder()
+                .configFilePath(config.absolutePath)
+                .javaScriptEnabled(true)
+            GeckoRuntime.create(applicationContext, builder.build())
+        } catch (error: Throwable) {
+            saveCrash("gecko-config", error)
+            GeckoRuntime.create(applicationContext)
+        }
+
+        session = GeckoSession()
         session.setProgressDelegate(object : GeckoSession.ProgressDelegate {
             override fun onPageStart(session: GeckoSession, uri: String) {
                 runOnUiThread {
@@ -183,24 +306,8 @@ class MainActivity : Activity() {
             }
         })
 
-        root.addView(geckoView, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-        setContentView(root)
-
-        geckoView.setSession(session)
-    }
-
-    private fun startGecko() {
-        val config = File(filesDir, "geckoview-config.yaml")
-        writeConfig(config)
-
-        val builder = GeckoRuntimeSettings.Builder()
-            .configFilePath(config.absolutePath)
-            .javaScriptEnabled(true)
-
-        val runtime = GeckoRuntime.create(applicationContext, builder.build())
         session.open(runtime)
+        geckoView.setSession(session)
     }
 
     private fun writeConfig(file: File) {
