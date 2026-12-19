@@ -1200,19 +1200,24 @@
 
     /* ---------- Mobile: same look, much less GPU work ---------- */
     @media (max-width: 980px), (pointer: coarse) {
+      html { scroll-behavior: auto !important; }
       .bg .aurora {
-        filter: blur(24px) !important;
+        filter: none !important;
         animation: none !important;
       }
-      .hero-visual .glow { filter: blur(18px) !important; }
+      .hero-visual .glow { filter: none !important; }
       .hero-visual .ring {
-        filter: blur(8px) !important;
+        filter: none !important;
         animation: none !important;
+      }
+      .kicker .dot,
+      .grad { animation: none !important; }
+      * {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
       }
       .site-header,
       .site-header.scrolled {
-        -webkit-backdrop-filter: none !important;
-        backdrop-filter: none !important;
         background: rgba(6, 7, 11, 0.92) !important;
       }
       .spotlight { display: none !important; }
@@ -1301,7 +1306,7 @@
             </span>
           </div>
           <div class="browser-shot">
-            <img src="assets/start.png" width="1366" height="683" fetchpriority="high" decoding="async"
+            <img src="assets/start.png" srcset="assets/start-small.png 683w, assets/start.png 1366w" sizes="(max-width: 980px) 92vw, 760px" width="1366" height="683" fetchpriority="high" decoding="async"
                  alt="Page d'accueil robotbotweb : titre « Le web, sans témoins », recherche DuckDuckGo et six raccourcis.">
           </div>
         </figure>
