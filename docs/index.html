@@ -1239,8 +1239,8 @@
         <h1 class="reveal" style="--d:.08s">Le web,<br><span class="grad">sans témoins.</span></h1>
         <p class="lede reveal" style="--d:.16s">
           Un navigateur pour Windows et Android qui ne vous suit pas. <strong>Tor en un clic</strong>,
-          <strong>DuckDuckGo par défaut</strong>, télémétrie coupée — dans un seul fichier
-          <code>.exe</code>, sans installation et sans compte.
+          <strong>DuckDuckGo par défaut</strong>, télémétrie coupée — sur Windows dans un seul fichier
+          <code>.exe</code>, sur Android en APK, sans compte.
         </p>
         <div class="cta-row reveal" style="--d:.24s">
           <a class="btn btn-primary" href="https://github.com/robotbotweb/robotbotweb/releases/download/v1.0.1/robotbotweb.exe" data-dl>
@@ -1518,6 +1518,8 @@
       setText("size", R.size);
       setText("sha", R.sha256);
       setText("date", R.date);
+      setText("android-size", R.androidSize);
+      setText("android-sha", R.androidSha256);
 
       function setLinks(selector, href) {
         document.querySelectorAll(selector).forEach(function (a) { a.href = href; });
