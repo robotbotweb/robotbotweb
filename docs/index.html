@@ -1197,6 +1197,33 @@
       .btn { forced-color-adjust: auto; }
       .spotlight, .bg { display: none; }
     }
+
+    /* ---------- Mobile: same look, much less GPU work ---------- */
+    @media (max-width: 980px), (pointer: coarse) {
+      .bg .aurora {
+        filter: blur(24px) !important;
+        animation: none !important;
+      }
+      .hero-visual .glow { filter: blur(18px) !important; }
+      .hero-visual .ring {
+        filter: blur(8px) !important;
+        animation: none !important;
+      }
+      .site-header,
+      .site-header.scrolled {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        background: rgba(6, 7, 11, 0.92) !important;
+      }
+      .spotlight { display: none !important; }
+      .js .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
+      .browser { transition: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1604,7 +1631,7 @@
         reveals.forEach(function (el) { io.observe(el); });
       }
 
-      if (!reduce) {
+      if (!reduce && window.matchMedia("(pointer: fine)").matches) {
         var mx = 0, my = 0, raf = 0;
         window.addEventListener("pointermove", function (e) {
           mx = e.clientX;
