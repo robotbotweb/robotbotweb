@@ -33,6 +33,7 @@ import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 
 class MainActivity : Activity() {
 
@@ -193,7 +194,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0.1 mobile"
+            text = "v1.0.2 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
@@ -246,11 +247,12 @@ class MainActivity : Activity() {
             setOnClickListener { onSearch() }
         }
         val home = Button(this).apply {
-            text = "⌂"
-            textSize = 18f
+            text = "⌂ Accueil"
+            textSize = 13f
+            isAllCaps = false
             setTextColor(TEXT)
             setBackgroundColor(Color.TRANSPARENT)
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setPadding(dp(10), dp(10), dp(10), dp(10))
             setOnClickListener { home() }
         }
         bar.addView(address, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -364,7 +366,12 @@ class MainActivity : Activity() {
 
     private fun home() {
         address.setText("")
-        session.load(GeckoSession.Loader().data(startHtml, "text/html"))
+        session.load(
+            GeckoSession.Loader().data(
+                startHtml.toByteArray(StandardCharsets.UTF_8),
+                "text/html"
+            )
+        )
     }
 
     private fun normalize(raw: String): String {
