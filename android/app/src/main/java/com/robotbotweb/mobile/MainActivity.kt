@@ -194,7 +194,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0.3 mobile"
+            text = "v1.0.4 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
