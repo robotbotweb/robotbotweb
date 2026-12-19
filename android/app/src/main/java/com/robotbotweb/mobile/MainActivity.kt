@@ -194,7 +194,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0.2 mobile"
+            text = "v1.0.3 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
@@ -456,18 +456,24 @@ class MainActivity : Activity() {
 
     private fun activateTor() {
         if (!orbotInstalled()) {
-            installOrbot()
-            return
+            AlertDialog.Builder(this)
+                .setTitle("Tor")
+                .setMessage("Pour naviguer avec Tor, installe l'application gratuite Orbot. Tu peux activer le bouton maintenant et installer Orbot ensuite.")
+                .setPositiveButton("Activer Tor") { _, _ -> setTor(true) }
+                .setNeutralButton("Installer Orbot") { _, _ -> installOrbot() }
+                .setNegativeButton("Annuler", null)
+                .show()
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle("Activer Tor")
+                .setMessage("Orbot va être lancé, puis robotbotweb redémarrera avec TOR ACTIF.")
+                .setPositiveButton("Activer Tor") { _, _ ->
+                    launchOrbot()
+                    setTor(true)
+                }
+                .setNegativeButton("Annuler", null)
+                .show()
         }
-        AlertDialog.Builder(this)
-            .setTitle("Activer Tor")
-            .setMessage("Orbot doit être lancé. robotbotweb va le démarrer, puis redémarrer avec TOR ACTIF.")
-            .setPositiveButton("Activer Tor") { _, _ ->
-                launchOrbot()
-                setTor(true)
-            }
-            .setNegativeButton("Annuler", null)
-            .show()
     }
 
     private fun askFirstRun() {
