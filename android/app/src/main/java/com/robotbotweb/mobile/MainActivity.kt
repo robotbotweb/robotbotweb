@@ -219,7 +219,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0.5 mobile"
+            text = "v1.0.6 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
@@ -464,7 +464,16 @@ class MainActivity : Activity() {
                 }
             }
         }
-        registerReceiver(torReceiver, filter)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(torReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(torReceiver, filter)
+            }
+        } catch (error: Throwable) {
+            saveCrash("tor-receiver", error)
+            torReceiver = null
+        }
     }
 
     private fun prepareTorFiles() {
