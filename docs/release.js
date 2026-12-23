@@ -12,8 +12,8 @@ window.RB_RELEASE = {
   size: "139 Mo",
   sha256: "fac0b342cde5b5ef8c1763460d8abf1e2c304b2deb7e5eda54e2c021594350ce",
   date: "6 décembre 2026",
-  androidVersion: "1.0.4",
-  androidSize: "228.0 Mo",
-  androidSha256: "461f7546c9c0fc739d3a843a8d9272e466954a6e024f27d1d78fe81e672b4c73",
+  androidVersion: "1.0.5",
+  androidSize: "242.3 Mo",
+  androidSha256: "96236b86e933e64cd8b39f27ee5db469043d1c87ce8c4bd8127bcc5151b904fd",
   androidDate: "19 décembre 2026"
 };

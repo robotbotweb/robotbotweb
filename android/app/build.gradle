@@ -11,8 +11,8 @@ android {
         applicationId 'com.robotbotweb.mobile'
         minSdk 26
         targetSdk 36
-        versionCode 5
-        versionName '1.0.4'
+        versionCode 6
+        versionName '1.0.5'
     }
 
     buildTypes {
@@ -34,4 +34,5 @@ android {
 
 dependencies {
     implementation 'org.mozilla.geckoview:geckoview:149.0.20260330092855'
+    implementation 'info.guardianproject:tor-android:0.4.8.22'
 }

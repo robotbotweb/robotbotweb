@@ -4,11 +4,12 @@ import android.app.Activity
 import android.app.AlarmManager
 import android.app.AlertDialog
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
@@ -29,6 +30,7 @@ import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
+import org.torproject.jni.TorService
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -42,6 +44,9 @@ class MainActivity : Activity() {
     private lateinit var address: EditText
     private lateinit var torButton: Button
     private var torEnabled = false
+    private var torState = "off"
+    private var torPort = 9050
+    private var torReceiver: BroadcastReceiver? = null
     private var startHtml = ""
 
     override fun attachBaseContext(base: Context) {
@@ -73,13 +78,22 @@ class MainActivity : Activity() {
             }
 
             buildUi()
-            startGecko()
+            registerTorReceiver()
 
-            val data = intent?.data?.toString()
-            if (!data.isNullOrBlank()) {
-                loadUrl(normalize(data))
+            val launchPage = intent?.data?.toString()
+            val startContent = {
+                startGecko()
+                if (!launchPage.isNullOrBlank()) {
+                    loadUrl(normalize(launchPage))
+                } else {
+                    home()
+                }
+            }
+
+            if (torEnabled) {
+                startNativeTor(startContent)
             } else {
-                home()
+                startContent()
             }
 
             if (!prefs.getBoolean(KEY_ASKED, false)) {
@@ -89,6 +103,17 @@ class MainActivity : Activity() {
         } catch (error: Throwable) {
             showFatalError(error)
         }
+    }
+
+    override fun onDestroy() {
+        try {
+            if (torReceiver != null) {
+                unregisterReceiver(torReceiver)
+                torReceiver = null
+            }
+        } catch (_: Throwable) {
+        }
+        super.onDestroy()
     }
 
     private fun saveCrash(threadName: String, error: Throwable) {
@@ -194,7 +219,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0.4 mobile"
+            text = "v1.0.5 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
@@ -327,27 +352,33 @@ class MainActivity : Activity() {
         if (torEnabled) {
             out.append("  network.proxy.type: 1\n")
             out.append("  network.proxy.socks: \"127.0.0.1\"\n")
-            out.append("  network.proxy.socks_port: 9050\n")
+            out.append("  network.proxy.socks_port: $torPort\n")
             out.append("  network.proxy.socks_version: 5\n")
             out.append("  network.proxy.socks_remote_dns: true\n")
+            out.append("  network.proxy.no_proxies_on: \"\"\n")
+            out.append("  network.proxy.failover_direct: false\n")
         } else {
             out.append("  network.proxy.type: 0\n")
         }
         file.writeText(out.toString())
     }
 
+    private fun setTorState(state: String) {
+        torState = state
+        runOnUiThread { updateTorButton() }
+    }
+
     private fun updateTorButton() {
-        if (torEnabled) {
-            torButton.text = getString(R.string.tor_on)
-            torButton.setTextColor(ON_TEXT)
-            torButton.setBackgroundColor(ON_BG)
-            torButton.contentDescription = getString(R.string.tor_on)
-        } else {
-            torButton.text = getString(R.string.tor_off)
-            torButton.setTextColor(OFF_TEXT)
-            torButton.setBackgroundColor(OFF_BG)
-            torButton.contentDescription = getString(R.string.tor_off)
+        val (label, bg, fg) = when (torState) {
+            "on" -> Triple(getString(R.string.tor_on), ON_BG, ON_TEXT)
+            "starting" -> Triple(getString(R.string.tor_starting), START_BG, START_TEXT)
+            "error" -> Triple(getString(R.string.tor_error), ERR_BG, ERR_TEXT)
+            else -> Triple(getString(R.string.tor_off), OFF_BG, OFF_TEXT)
         }
+        torButton.text = label
+        torButton.setTextColor(fg)
+        torButton.setBackgroundColor(bg)
+        torButton.contentDescription = label
     }
 
     private fun onSearch() {
@@ -406,43 +437,98 @@ class MainActivity : Activity() {
         return if (query.isNullOrBlank()) DDG else DDG + URLEncoder.encode(query, "UTF-8")
     }
 
-    private fun orbotInstalled(): Boolean = try {
-        packageManager.getApplicationInfo(ORBOT, 0)
-        true
-    } catch (e: PackageManager.NameNotFoundException) {
-        false
-    }
-
-    private fun launchOrbot() {
-        val intent = packageManager.getLaunchIntentForPackage(ORBOT)
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
-        } else {
-            installOrbot()
+    private fun registerTorReceiver() {
+        val filter = IntentFilter().apply {
+            addAction(TorService.ACTION_STATUS)
+            addAction(TorService.ACTION_ERROR)
         }
-    }
-
-    private fun installOrbot() {
-        AlertDialog.Builder(this)
-            .setTitle("Orbot est nécessaire")
-            .setMessage("robotbotweb utilise Orbot pour le réseau Tor. Installe l'application Orbot (gratuite), puis reviens ici.")
-            .setPositiveButton("Google Play") { _, _ ->
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$ORBOT")))
-                } catch (e: Exception) {
-                    loadUrl("https://play.google.com/store/apps/details?id=$ORBOT")
+        torReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                when (intent.action) {
+                    TorService.ACTION_STATUS -> when (intent.getStringExtra(TorService.EXTRA_STATUS)) {
+                        TorService.STATUS_ON -> {
+                            if (torEnabled) setTorState("on")
+                        }
+                        TorService.STATUS_STARTING -> {
+                            if (torEnabled) setTorState("starting")
+                        }
+                        TorService.STATUS_OFF, TorService.STATUS_STOPPING -> {
+                            if (!torEnabled) setTorState("off")
+                        }
+                    }
+                    TorService.ACTION_ERROR -> {
+                        val msg = intent.getStringExtra(Intent.EXTRA_TEXT) ?: "Erreur Tor"
+                        saveCrash("tor-service", RuntimeException(msg))
+                        if (torEnabled) setTorState("error")
+                    }
                 }
             }
-            .setNeutralButton("F-Droid") { _, _ ->
-                loadUrl("https://f-droid.org/packages/$ORBOT/")
+        }
+        registerReceiver(torReceiver, filter)
+    }
+
+    private fun prepareTorFiles() {
+        val torrc = TorService.getTorrc(this)
+        torrc.parentFile?.mkdirs()
+        torrc.writeText("# robotbotweb native Tor\n")
+    }
+
+    private fun startNativeTor(onReady: () -> Unit) {
+        setTorState("starting")
+        try {
+            prepareTorFiles()
+            startService(Intent(this, TorService::class.java))
+        } catch (error: Throwable) {
+            saveCrash("tor-start", error)
+            setTorState("error")
+            onReady()
+            showTorFailure()
+            return
+        }
+        Thread {
+            val deadline = System.currentTimeMillis() + 20000
+            var port = -1
+            while (System.currentTimeMillis() < deadline) {
+                try {
+                    port = TorService.socksPort
+                } catch (_: Throwable) {
+                }
+                if (port > 0) break
+                Thread.sleep(250)
             }
-            .setNegativeButton("Plus tard", null)
+            runOnUiThread {
+                if (port > 0) {
+                    torPort = port
+                    onReady()
+                } else {
+                    setTorState("error")
+                    onReady()
+                    showTorFailure()
+                }
+            }
+        }.start()
+    }
+
+    private fun showTorFailure() {
+        if (!torEnabled || isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle("Tor n'a pas pu démarrer")
+            .setMessage("Le réseau Tor intégré n'a pas répondu. Tu peux réessayer ou naviguer sans Tor.")
+            .setPositiveButton("Réessayer") { _, _ -> restartApp() }
+            .setNegativeButton("Sans Tor") { _, _ -> setTor(false) }
+            .setCancelable(false)
             .show()
     }
 
     private fun onTorClick() {
-        if (torEnabled) {
+        if (torState == "starting") {
+            AlertDialog.Builder(this)
+                .setTitle("Tor démarre")
+                .setMessage("Le réseau Tor intégré se connecte. Tu peux annuler et naviguer sans Tor.")
+                .setPositiveButton("Annuler Tor") { _, _ -> setTor(false) }
+                .setNegativeButton("Attendre", null)
+                .show()
+        } else if (torEnabled) {
             AlertDialog.Builder(this)
                 .setTitle("Désactiver Tor ?")
                 .setMessage("Le navigateur va redémarrer sans le réseau Tor.")
@@ -450,27 +536,10 @@ class MainActivity : Activity() {
                 .setNegativeButton("Annuler", null)
                 .show()
         } else {
-            activateTor()
-        }
-    }
-
-    private fun activateTor() {
-        if (!orbotInstalled()) {
             AlertDialog.Builder(this)
-                .setTitle("Tor")
-                .setMessage("Pour naviguer avec Tor, installe l'application gratuite Orbot. Tu peux activer le bouton maintenant et installer Orbot ensuite.")
+                .setTitle("Activer Tor intégré")
+                .setMessage("Tor tourne directement dans robotbotweb, sans Orbot. Le navigateur va redémarrer avec TOR ACTIF.")
                 .setPositiveButton("Activer Tor") { _, _ -> setTor(true) }
-                .setNeutralButton("Installer Orbot") { _, _ -> installOrbot() }
-                .setNegativeButton("Annuler", null)
-                .show()
-        } else {
-            AlertDialog.Builder(this)
-                .setTitle("Activer Tor")
-                .setMessage("Orbot va être lancé, puis robotbotweb redémarrera avec TOR ACTIF.")
-                .setPositiveButton("Activer Tor") { _, _ ->
-                    launchOrbot()
-                    setTor(true)
-                }
                 .setNegativeButton("Annuler", null)
                 .show()
         }
@@ -479,8 +548,8 @@ class MainActivity : Activity() {
     private fun askFirstRun() {
         AlertDialog.Builder(this)
             .setTitle("Bienvenue sur robotbotweb")
-            .setMessage("Veux-tu que Tor soit activé au démarrage ? Tu pourras toujours changer plus tard avec le bouton TOR.")
-            .setPositiveButton("Oui, activer Tor") { _, _ -> activateTor() }
+            .setMessage("Veux-tu activer Tor intégré au démarrage ? Pas besoin d'Orbot. Tu pourras toujours changer plus tard avec le bouton TOR.")
+            .setPositiveButton("Oui, activer Tor") { _, _ -> setTor(true) }
             .setNegativeButton("Non, sans Tor") { _, _ ->
                 Toast.makeText(this, "Tor reste désactivé.", Toast.LENGTH_SHORT).show()
             }
@@ -514,7 +583,6 @@ class MainActivity : Activity() {
         private const val PREFS = "robotbotweb"
         private const val KEY_TOR = "tor_enabled"
         private const val KEY_ASKED = "first_run_done"
-        private const val ORBOT = "org.torproject.android"
         private const val DDG = "https://duckduckgo.com/?q="
 
         private val BG = 0xFF06070B.toInt()
@@ -526,6 +594,10 @@ class MainActivity : Activity() {
         private val ON_TEXT = 0xFF6EE7A8.toInt()
         private val OFF_BG = 0xFF242A38.toInt()
         private val OFF_TEXT = 0xFFFF9F9F.toInt()
+        private val START_BG = 0xFF23324D.toInt()
+        private val START_TEXT = 0xFF8FB2FF.toInt()
+        private val ERR_BG = 0xFF4A1E20.toInt()
+        private val ERR_TEXT = 0xFFFF9F9F.toInt()
 
         private val FALLBACK_HTML = "<!DOCTYPE html><html><head><meta charset='utf-8'>" +
             "<meta name='viewport' content='width=device-width,initial-scale=1'>" +

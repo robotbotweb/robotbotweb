@@ -7,24 +7,27 @@
    **Paramètres → Sécurité → Sources inconnues → Autoriser**.
 3. Appuie sur **Installer**, puis **Ouvrir**.
 
-Aucun compte, aucune inscription.
+Aucun compte, aucune inscription, aucune application supplémentaire.
 
 ## Première ouverture
 
-Une question apparaît : **« Veux-tu que Tor soit activé au démarrage ? »**
+Une question apparaît : **« Veux-tu activer Tor intégré au démarrage ? »**
 
-- **Oui, activer Tor** : l'appli te propose d'installer **Orbot** si tu ne l'as pas encore.
-  Installe Orbot, reviens sur robotbotweb, puis appuie sur le bouton **TOR INACTIF**.
-- **Non, sans Tor** : l'appli s'ouvre directement avec la page d'accueil animée.
+- **Oui, activer Tor** : Tor démarre directement dans robotbotweb.
+  Pas besoin d'Orbot, pas rien à installer d'autre.
+- **Non, sans Tor** : l'appli s'ouvre directement avec la page d'accueil.
 
 ## Le bouton TOR
 
 Le gros bouton affiche toujours son état :
 
-- **TOR ACTIF** (vert) : le trafic passe par Orbot.
+- **TOR DÉMARRAGE…** (bleu) : Tor est en train de se connecter.
+- **TOR ACTIF** (vert) : le trafic passe par le réseau Tor intégré.
 - **TOR INACTIF** (rouge) : connexion directe.
+- **TOR ERREUR · TOUCHER** : Tor n'a pas pu démarrer ; touche le bouton pour réessayer ou désactiver.
 
 Appuie dessus pour changer. Le navigateur redémarre pour appliquer le réglage.
+Le premier démarrage de Tor peut prendre quelques secondes (c'est normal).
 
 ## Recherche
 
@@ -34,7 +37,6 @@ robotbotweb te renvoie vers DuckDuckGo.
 
 ## Pour aller plus loin
 
-- Orbot : https://guardianproject.info/apps/orbot/ (aussi sur F-Droid et Google Play)
 - Page du projet : https://robotbotweb.github.io/robotbotweb/
 - Code source : https://github.com/robotbotweb/robotbotweb
 
