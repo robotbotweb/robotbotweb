@@ -1,9 +1,7 @@
 package com.robotbotweb.mobile
 
 import android.app.Activity
-import android.app.AlarmManager
 import android.app.AlertDialog
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -15,6 +13,8 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.Gravity
 import android.view.ViewGroup
@@ -25,6 +25,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.mozilla.geckoview.AllowOrDeny
+import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
@@ -45,6 +46,7 @@ class MainActivity : Activity() {
     private lateinit var torButton: Button
     private var torEnabled = false
     private var torState = "off"
+    private var torStarting = false
     private var torPort = 9050
     private var torReceiver: BroadcastReceiver? = null
     private var startHtml = ""
@@ -79,10 +81,10 @@ class MainActivity : Activity() {
 
             buildUi()
             registerTorReceiver()
+            startGecko()
 
             val launchPage = intent?.data?.toString()
             val startContent = {
-                startGecko()
                 if (!launchPage.isNullOrBlank()) {
                     loadUrl(normalize(launchPage))
                 } else {
@@ -91,8 +93,9 @@ class MainActivity : Activity() {
             }
 
             if (torEnabled) {
-                startNativeTor(startContent)
+                enableTor(startContent)
             } else {
+                setTorState("off")
                 startContent()
             }
 
@@ -186,7 +189,7 @@ class MainActivity : Activity() {
             setTextColor(TEXT)
             setBackgroundColor(OFF_BG)
             setPadding(dp(12), dp(12), dp(12), dp(12))
-            setOnClickListener { restartApp() }
+            setOnClickListener { recreate() }
         }
         box.addView(copy)
         box.addView(retry)
@@ -219,7 +222,7 @@ class MainActivity : Activity() {
             setTypeface(null, Typeface.BOLD)
         }
         val version = TextView(this).apply {
-            text = "v1.0.6 mobile"
+            text = "v1.0.7 mobile"
             textSize = 11f
             setTextColor(ACCENT)
             setPadding(dp(8), 0, 0, 0)
@@ -349,17 +352,10 @@ class MainActivity : Activity() {
         out.append("  media.peerconnection.ice.no_host: true\n")
         out.append("  dom.battery.enabled: false\n")
         out.append("  geo.enabled: false\n")
-        if (torEnabled) {
-            out.append("  network.proxy.type: 1\n")
-            out.append("  network.proxy.socks: \"127.0.0.1\"\n")
-            out.append("  network.proxy.socks_port: $torPort\n")
-            out.append("  network.proxy.socks_version: 5\n")
-            out.append("  network.proxy.socks_remote_dns: true\n")
-            out.append("  network.proxy.no_proxies_on: \"\"\n")
-            out.append("  network.proxy.failover_direct: false\n")
-        } else {
-            out.append("  network.proxy.type: 0\n")
-        }
+        // Le proxy est applique a chaud via GeckoPreferenceController.
+        // Au demarrage on part sans proxy pour ne jamais laisser fuir une requete
+        // avant que le daemon Tor natif soit pret.
+        out.append("  network.proxy.type: 0\n")
         file.writeText(out.toString())
     }
 
@@ -454,6 +450,7 @@ class MainActivity : Activity() {
                         }
                         TorService.STATUS_OFF, TorService.STATUS_STOPPING -> {
                             if (!torEnabled) setTorState("off")
+                            else if (!torStarting) setTorState("error")
                         }
                     }
                     TorService.ACTION_ERROR -> {
@@ -482,13 +479,20 @@ class MainActivity : Activity() {
         torrc.writeText("# robotbotweb native Tor\n")
     }
 
-    private fun startNativeTor(onReady: () -> Unit) {
+    private fun enableTor(onReady: () -> Unit) {
+        if (torStarting) return
+        torStarting = true
+        torEnabled = true
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_TOR, true).apply()
         setTorState("starting")
+        Toast.makeText(this, "Tor intégré en cours de démarrage…", Toast.LENGTH_SHORT).show()
         try {
             prepareTorFiles()
             startService(Intent(this, TorService::class.java))
         } catch (error: Throwable) {
             saveCrash("tor-start", error)
+            torStarting = false
             setTorState("error")
             onReady()
             showTorFailure()
@@ -503,13 +507,23 @@ class MainActivity : Activity() {
                 } catch (_: Throwable) {
                 }
                 if (port > 0) break
-                Thread.sleep(250)
+                Thread.sleep(200)
             }
             runOnUiThread {
                 if (port > 0) {
                     torPort = port
-                    onReady()
+                    applyTorProxy(port) {
+                        torStarting = false
+                        onReady()
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            try {
+                                session.reload()
+                            } catch (_: Throwable) {
+                            }
+                        }, 500)
+                    }
                 } else {
+                    torStarting = false
                     setTorState("error")
                     onReady()
                     showTorFailure()
@@ -518,37 +532,87 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private fun applyTorProxy(port: Int, onApplied: () -> Unit) {
+        val user = GeckoPreferenceController.PREF_BRANCH_USER
+        try {
+            GeckoPreferenceController.setGeckoPref("network.proxy.type", 1, user)
+            GeckoPreferenceController.setGeckoPref("network.proxy.socks", "127.0.0.1", user)
+            GeckoPreferenceController.setGeckoPref("network.proxy.socks_port", port, user)
+            GeckoPreferenceController.setGeckoPref("network.proxy.socks_version", 5, user)
+            GeckoPreferenceController.setGeckoPref("network.proxy.socks_remote_dns", true, user)
+            GeckoPreferenceController.setGeckoPref("network.proxy.no_proxies_on", "", user)
+            GeckoPreferenceController.setGeckoPref("network.proxy.failover_direct", false, user)
+            Handler(Looper.getMainLooper()).postDelayed(onApplied, 500)
+        } catch (error: Throwable) {
+            saveCrash("tor-proxy", error)
+            torStarting = false
+            setTorState("error")
+            showTorFailure()
+        }
+    }
+
+    private fun disableTor() {
+        torStarting = false
+        torEnabled = false
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_TOR, false).apply()
+        try {
+            stopService(Intent(this, TorService::class.java))
+        } catch (_: Throwable) {
+        }
+        setTorState("off")
+        val user = GeckoPreferenceController.PREF_BRANCH_USER
+        try {
+            GeckoPreferenceController.setGeckoPref("network.proxy.type", 0, user).accept {
+                runOnUiThread {
+                    for (name in PROXY_PREFS) {
+                        try {
+                            GeckoPreferenceController.clearGeckoUserPref(name)
+                        } catch (_: Throwable) {
+                        }
+                    }
+                    try {
+                        session.reload()
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        Toast.makeText(this, "Tor désactivé.", Toast.LENGTH_SHORT).show()
+    }
+
     private fun showTorFailure() {
         if (!torEnabled || isFinishing) return
         AlertDialog.Builder(this)
             .setTitle("Tor n'a pas pu démarrer")
             .setMessage("Le réseau Tor intégré n'a pas répondu. Tu peux réessayer ou naviguer sans Tor.")
-            .setPositiveButton("Réessayer") { _, _ -> restartApp() }
-            .setNegativeButton("Sans Tor") { _, _ -> setTor(false) }
+            .setPositiveButton("Réessayer") { _, _ -> enableTor {} }
+            .setNegativeButton("Sans Tor") { _, _ -> disableTor() }
             .setCancelable(false)
             .show()
     }
 
     private fun onTorClick() {
-        if (torState == "starting") {
+        if (torStarting || torState == "starting") {
             AlertDialog.Builder(this)
                 .setTitle("Tor démarre")
                 .setMessage("Le réseau Tor intégré se connecte. Tu peux annuler et naviguer sans Tor.")
-                .setPositiveButton("Annuler Tor") { _, _ -> setTor(false) }
+                .setPositiveButton("Annuler Tor") { _, _ -> disableTor() }
                 .setNegativeButton("Attendre", null)
                 .show()
         } else if (torEnabled) {
             AlertDialog.Builder(this)
                 .setTitle("Désactiver Tor ?")
-                .setMessage("Le navigateur va redémarrer sans le réseau Tor.")
-                .setPositiveButton("Désactiver") { _, _ -> setTor(false) }
+                .setMessage("Le trafic repart en connexion directe, sans redémarrage.")
+                .setPositiveButton("Désactiver") { _, _ -> disableTor() }
                 .setNegativeButton("Annuler", null)
                 .show()
         } else {
             AlertDialog.Builder(this)
                 .setTitle("Activer Tor intégré")
-                .setMessage("Tor tourne directement dans robotbotweb, sans Orbot. Le navigateur va redémarrer avec TOR ACTIF.")
-                .setPositiveButton("Activer Tor") { _, _ -> setTor(true) }
+                .setMessage("Tor tourne directement dans robotbotweb, sans Orbot et sans redémarrage.")
+                .setPositiveButton("Activer Tor") { _, _ -> enableTor {} }
                 .setNegativeButton("Annuler", null)
                 .show()
         }
@@ -558,7 +622,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("Bienvenue sur robotbotweb")
             .setMessage("Veux-tu activer Tor intégré au démarrage ? Pas besoin d'Orbot. Tu pourras toujours changer plus tard avec le bouton TOR.")
-            .setPositiveButton("Oui, activer Tor") { _, _ -> setTor(true) }
+            .setPositiveButton("Oui, activer Tor") { _, _ -> enableTor {} }
             .setNegativeButton("Non, sans Tor") { _, _ ->
                 Toast.makeText(this, "Tor reste désactivé.", Toast.LENGTH_SHORT).show()
             }
@@ -566,33 +630,19 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun setTor(enabled: Boolean) {
-        getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_TOR, enabled).apply()
-        Toast.makeText(
-            this,
-            if (enabled) "Redémarrage avec TOR ACTIF…" else "Redémarrage sans Tor…",
-            Toast.LENGTH_LONG
-        ).show()
-        restartApp()
-    }
-
-    private fun restartApp() {
-        val intent = Intent(this, MainActivity::class.java)
-        val flags = PendingIntent.FLAG_ONE_SHOT or
-            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-        val pending = PendingIntent.getActivity(this, 77, intent, flags)
-        val alarm = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarm.set(AlarmManager.RTC, System.currentTimeMillis() + 900, pending)
-        finish()
-        android.os.Process.killProcess(android.os.Process.myPid())
-    }
-
     companion object {
         private const val PREFS = "robotbotweb"
         private const val KEY_TOR = "tor_enabled"
         private const val KEY_ASKED = "first_run_done"
         private const val DDG = "https://duckduckgo.com/?q="
+        private val PROXY_PREFS = listOf(
+            "network.proxy.socks",
+            "network.proxy.socks_port",
+            "network.proxy.socks_version",
+            "network.proxy.socks_remote_dns",
+            "network.proxy.no_proxies_on",
+            "network.proxy.failover_direct"
+        )
 
         private val BG = 0xFF06070B.toInt()
         private val HEADER = 0xFF0B0F17.toInt()

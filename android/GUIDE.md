@@ -26,7 +26,7 @@ Le gros bouton affiche toujours son état :
 - **TOR INACTIF** (rouge) : connexion directe.
 - **TOR ERREUR · TOUCHER** : Tor n'a pas pu démarrer ; touche le bouton pour réessayer ou désactiver.
 
-Appuie dessus pour changer. Le navigateur redémarre pour appliquer le réglage.
+Appuie dessus pour changer. Le navigateur ne redémarre pas : Tor s'active ou se désactive tout de suite.
 Le premier démarrage de Tor peut prendre quelques secondes (c'est normal).
 
 ## Recherche
